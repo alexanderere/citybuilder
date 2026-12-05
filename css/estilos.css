@@ -1,0 +1,345 @@
+/* =====================================================
+   CITYbuilder - estilos.css
+   Qué hace: define la paleta, la tipografía, el menú y
+   los formularios de todo el juego.
+   Por qué: un solo archivo CSS externo para todas las vistas.
+   ===================================================== */
+
+/* ===== 1. Variables (paleta "ciudad al atardecer") ===== */
+/* Guardan los colores en un solo lugar: si cambias uno aquí,
+   cambia en todo el juego. */
+:root {
+  --color-fondo: #f6efe4;
+  --color-superficie: #fffdf8;
+  --color-principal: #c2410c;
+  --color-principal-oscuro: #9a3412;
+  --color-secundario: #1f4d3a;
+  --color-secundario-oscuro: #163828;
+  --color-texto: #2b2118;
+  --color-borde: #d9cdb8;
+  --color-exito-texto: #14532d;
+  --color-exito-fondo: #dcfce7;
+  --color-error-texto: #7f1d1d;
+  --color-error-fondo: #fee2e2;
+  --radio: 10px;
+  --fuente-titulos: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  --fuente-texto: "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* ===== 2. Reinicio y base ===== */
+/* Hace que el padding y el borde cuenten dentro del ancho. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: var(--fuente-titulos);
+  line-height: 1.2;
+}
+
+/* Sin esta regla, un elemento con display:flex ignoraría el atributo hidden. */
+[hidden] {
+  display: none !important;
+}
+
+/* ===== 3. Encabezado y menú (Flexbox) ===== */
+.encabezado {
+  background: var(--color-secundario);
+  color: #fff;
+  padding: 1rem;
+  text-align: center;
+}
+
+.logo {
+  display: block;
+  margin: 0 auto 0.5rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.encabezado h1 {
+  margin: 0;
+}
+
+.menu {
+  background: var(--color-secundario-oscuro);
+}
+
+/* Flexbox: los enlaces se acomodan en fila y bajan de línea si no caben. */
+.menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+}
+
+.menu a {
+  display: block;
+  padding: 0.5rem 0.9rem;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.menu a:hover,
+.menu a:focus-visible {
+  background: var(--color-secundario);
+}
+
+/* La página actual se marca en el HTML con aria-current;
+   el CSS solo lee ese atributo para resaltarla. */
+.menu a[aria-current="page"] {
+  background: var(--color-principal);
+}
+
+/* ===== 4. Contenido principal ===== */
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.tarjeta h2 {
+  margin-top: 0;
+}
+
+/* Portada: dos tarjetas lado a lado en pantallas grandes (ver media query). */
+.opciones {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+/* ===== 5. Formularios y botones ===== */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.campo input {
+  padding: 0.6rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.boton {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-principal);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton:hover,
+.boton:focus-visible {
+  background: var(--color-principal-oscuro);
+}
+
+.boton--secundario {
+  background: var(--color-secundario);
+}
+
+.boton--secundario:hover,
+.boton--secundario:focus-visible {
+  background: var(--color-secundario-oscuro);
+}
+
+.ayuda {
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+/* ===== 6. Mensajes de éxito y error (vienen de ?msg=) ===== */
+.mensaje {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.mensaje--exito {
+  background: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
+}
+
+.mensaje--error {
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
+}
+
+/* ===== 7. Pie de página ===== */
+.pie {
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.9rem;
+}
+
+/* ===== 8. Media queries ===== */
+/* Tabletas y computadoras: las dos tarjetas de la portada van en dos columnas. */
+@media (min-width: 768px) {
+  .opciones {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* Celulares: menú en columna para que los enlaces sean fáciles de tocar. */
+@media (max-width: 480px) {
+  .menu ul {
+    flex-direction: column;
+  }
+
+  .menu a {
+    text-align: center;
+  }
+}
+
+/* ===== 9. Vistas de ciudad: encabezado, tablas y acciones ===== */
+.ciudad-info {
+  margin: 0.25rem 0 0;
+}
+
+.dinero {
+  font-weight: 700;
+}
+
+/* El contenedor deja hacer scroll horizontal si la tabla no cabe en celular. */
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-superficie);
+}
+
+caption {
+  text-align: left;
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  padding: 0.5rem 0;
+}
+
+th,
+td {
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--color-borde);
+  text-align: left;
+  vertical-align: middle;
+}
+
+thead th {
+  background: var(--color-secundario);
+  color: #fff;
+}
+
+tfoot td {
+  font-weight: 700;
+}
+
+.numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Miniatura del catálogo: el color de fondo por categoría es el plan B. */
+.miniatura {
+  display: inline-block;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+}
+
+.miniatura--negocio { background: #f3d9b1; }
+.miniatura--relleno { background: #cfe3c4; }
+
+.miniatura img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Formularios dentro de la tabla de edificios. */
+.form-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.form-fila input[type="text"] {
+  min-width: 0;
+  width: 10rem;
+  padding: 0.4rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.boton--chico {
+  display: inline-block;
+  width: auto;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.boton--peligro {
+  background: #991b1b;
+}
+
+.boton--peligro:hover,
+.boton--peligro:focus-visible {
+  background: #7f1d1d;
+}
+
+.boton:disabled,
+.boton:disabled:hover {
+  background: #a8a29e;
+  cursor: not-allowed;
+}
+
+/* Oculto a la vista pero legible para lectores de pantalla (etiquetas de accesibilidad). */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+

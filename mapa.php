@@ -1,0 +1,142 @@
+<?php
+// mapa.php: pantalla principal del juego.
+// Qué hace: muestra el nombre y el dinero de la ciudad, la cuadrícula 10x10
+// con los edificios ya construidos y el panel para construir uno nuevo.
+// Por qué: toda la información sale de la base de datos y se dibuja desde
+// PHP; JavaScript (mapa.js) solo ayuda a elegir la casilla y a validar.
+
+require_once __DIR__ . '/php/conexion.php';
+require_once __DIR__ . '/php/funciones.php';
+require_once __DIR__ . '/php/nav.php';
+
+// 1) Ciudad activa (si el id no es válido o no existe, redirige a index.php).
+$ciudad    = exigir_ciudad($conexion);
+$id_ciudad = (int) $ciudad['id_ciudad'];
+$mensaje   = mensaje_desde_url();
+
+// 2) Edificios de la ciudad con los datos de su tipo (consulta preparada).
+$sql = 'SELECT e.nombre, e.pos_x, e.pos_y, t.nombre AS tipo, t.categoria, t.imagen
+        FROM edificios e
+        INNER JOIN tipos_edificio t ON t.id_tipo = e.id_tipo
+        WHERE e.id_ciudad = ?';
+$consulta = $conexion->prepare($sql);
+$consulta->bind_param('i', $id_ciudad);
+$consulta->execute();
+$edificios = $consulta->get_result()->fetch_all(MYSQLI_ASSOC);
+$consulta->close();
+
+// 3) Se guardan en un arreglo con clave "x,y" para buscar cada casilla al instante.
+$ocupadas = [];
+foreach ($edificios as $edificio) {
+    $ocupadas[$edificio['pos_x'] . ',' . $edificio['pos_y']] = $edificio;
+}
+
+// 4) Catálogo para el <select> del panel (no lleva datos del usuario: query()).
+$resultado = $conexion->query(
+    'SELECT id_tipo, nombre, costo FROM tipos_edificio ORDER BY categoria, costo'
+);
+$tipos = $resultado->fetch_all(MYSQLI_ASSOC);
+$resultado->free();
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CITYbuilder - Mapa</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <header class="encabezado">
+    <h1><?= e($ciudad['nombre']) ?></h1>
+    <p class="ciudad-info">
+      Número de ciudad: <?= $id_ciudad ?> ·
+      Dinero: <span class="dinero"><?= formato_dinero((float) $ciudad['dinero']) ?></span>
+    </p>
+  </header>
+
+  <?php construir_menu($id_ciudad, 'mapa'); ?>
+
+  <!-- data-dinero: solo para que JS avise si falta saldo; PHP decide de verdad. -->
+  <main class="pagina-mapa" data-dinero="<?= e($ciudad['dinero']) ?>">
+
+    <?php if ($mensaje !== null): ?>
+      <p class="mensaje mensaje--<?= e($mensaje['tipo']) ?>" role="alert">
+        <?= e($mensaje['texto']) ?>
+      </p>
+    <?php endif; ?>
+
+    <div class="juego">
+
+      <!-- Contenedor con overflow:auto: muestra barras de scroll aunque falle el JS. -->
+      <section class="mapa-contenedor" aria-label="Mapa de la ciudad">
+        <div class="mapa">
+          <?php for ($y = 0; $y < 10; $y++): ?>
+            <?php for ($x = 0; $x < 10; $x++): ?>
+              <?php
+                $clave   = $x . ',' . $y;
+                $ocupada = isset($ocupadas[$clave]);
+              ?>
+              <?php if ($ocupada): ?>
+                <?php $edif = $ocupadas[$clave]; ?>
+                <button type="button"
+                        class="casilla ocupada casilla--<?= e($edif['categoria']) ?>"
+                        data-x="<?= $x ?>" data-y="<?= $y ?>"
+                        data-nombre="<?= e($edif['nombre']) ?>"
+                        title="<?= e($edif['nombre']) ?> (<?= $x ?>, <?= $y ?>)">
+                  <?php if (!empty($edif['imagen'])): ?>
+                    <img src="img/<?= e(basename($edif['imagen'])) ?>"
+                         alt="<?= e($edif['tipo']) ?>" width="64" height="64">
+                  <?php endif; ?>
+                </button>
+              <?php else: ?>
+                <button type="button" class="casilla"
+                        data-x="<?= $x ?>" data-y="<?= $y ?>"
+                        aria-label="Casilla libre (<?= $x ?>, <?= $y ?>)">
+                </button>
+              <?php endif; ?>
+            <?php endfor; ?>
+          <?php endfor; ?>
+        </div>
+      </section>
+
+      <!-- Panel lateral: formulario Construir -->
+      <aside class="panel">
+        <h2>Construir</h2>
+        <p id="casilla-elegida" class="ayuda">Haz clic en una casilla libre del mapa.</p>
+
+        <form id="form-construir" method="post" action="php/construir.php">
+          <input type="hidden" name="id_ciudad" value="<?= $id_ciudad ?>">
+          <input type="hidden" id="campo-x" name="x" value="">
+          <input type="hidden" id="campo-y" name="y" value="">
+
+          <div class="campo">
+            <label for="tipo">Edificio</label>
+            <select id="tipo" name="id_tipo" required>
+              <option value="">Selecciona un edificio</option>
+              <?php foreach ($tipos as $tipo): ?>
+                <option value="<?= (int) $tipo['id_tipo'] ?>"
+                        data-costo="<?= e($tipo['costo']) ?>">
+                  <?= e($tipo['nombre']) ?> - <?= formato_dinero((float) $tipo['costo']) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+
+          <!-- JS escribe aquí los avisos de validación. -->
+          <p id="aviso-construir" class="mensaje mensaje--error" role="alert" hidden></p>
+
+          <button type="submit" class="boton">Construir</button>
+        </form>
+      </aside>
+
+    </div>
+  </main>
+
+  <footer class="pie">CITYbuilder - Proyecto CBTIS 94</footer>
+
+  <script src="js/partida.js"></script>
+  <script src="js/mapa.js"></script>
+</body>
+</html>
