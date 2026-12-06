@@ -140,6 +140,8 @@ foreach ($edificios as $i => $edificio) {
                         <input type="hidden" name="id_edificio" value="<?= $id_edificio ?>">
                         <button type="submit" class="boton boton--chico boton--peligro">Vender</button>
                       </form>
+                      
+
 
                     </div>
                   </td>
@@ -150,7 +152,15 @@ foreach ($edificios as $i => $edificio) {
               <tr>
                 <td colspan="3">Total pendiente</td>
                 <td class="numero"><?= formato_dinero($total_pendiente) ?></td>
-                <td></td>
+                <td>
+                    <form method="post" action="php/cobrar_todo.php"
+                          data-mensaje="¿Cobrar <?= e(formato_dinero($total_pendiente)) ?> de todos tus negocios?">
+                      <input type="hidden" name="id_ciudad" value="<?= $id_ciudad ?>">
+                      <input type="hidden" name="origen" value="edificios">
+                      <button type="submit" class="boton boton--chico"
+                              <?= $total_pendiente > 0 ? '' : 'disabled' ?>>Cobrar todo</button>
+                    </form>
+                  </td>
               </tr>
             </tfoot>
           </table>

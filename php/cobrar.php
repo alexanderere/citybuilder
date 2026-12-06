@@ -46,7 +46,7 @@ if ($id_edificio === null) {
 }
 
 require_once __DIR__ . '/conexion.php';
-
+$meta_lograda = false; // ¿este cobro hizo cruzar la meta?
 $codigo_final = 'cobrado';
 
 try {
@@ -96,6 +96,10 @@ try {
     $consulta->execute();
     $consulta->close();
 
+    // ===== Paso 7B: ¿con este dinero se alcanzó la meta? =====
+// Misma transacción: si algo falla después, también se deshace.
+$meta_lograda = marcar_meta_si_corresponde($conexion, $id_ciudad);
+
     // ===== Paso 8: reiniciar el contador de cobro del edificio =====
     $consulta = $conexion->prepare(
         'UPDATE edificios SET ultimo_cobro = NOW() WHERE id_edificio = ? AND id_ciudad = ?'
@@ -115,6 +119,9 @@ try {
 
     // ===== Paso 10: guardar todo de forma definitiva =====
     $conexion->commit();
+    if ($meta_lograda) {
+    $codigo_final = 'meta_alcanzada';
+}
 
 } catch (mysqli_sql_exception $excepcion) {
     try {

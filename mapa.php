@@ -46,7 +46,29 @@ $resultado = $conexion->query(
 );
 $tipos = $resultado->fetch_all(MYSQLI_ASSOC);
 $resultado->free();
+// 5) Meta: el tiempo de partida lo calcula MySQL (mismo reloj que creada_en).
+//    Si la meta ya se alcanzó, se mide hasta ese momento (tiempo congelado).
+$consulta = $conexion->prepare(
+    'SELECT meta_alcanzada_en IS NOT NULL AS lograda,
+            TIMESTAMPDIFF(SECOND, creada_en, COALESCE(meta_alcanzada_en, NOW())) AS segundos
+     FROM ciudades WHERE id_ciudad = ?'
+);
+$consulta->bind_param('i', $id_ciudad);
+$consulta->execute();
+$fila_meta = $consulta->get_result()->fetch_assoc();
+$consulta->close();
+
+$meta_lograda     = ((int) ($fila_meta['lograda'] ?? 0) === 1);
+$segundos_partida = max(0, (int) ($fila_meta['segundos'] ?? 0));
+$tiempo_texto     = formatear_duracion($segundos_partida);
+
+// Porcentaje: se recorta (no se redondea) a 1 decimal para que $249,999 no muestre 100 %.
+$porcentaje       = porcentaje_meta((float) $ciudad['dinero']);
+$porcentaje_valor = number_format(floor($porcentaje * 10) / 10, 1, '.', '');
+$meta_texto       = '$' . number_format(META_DINERO);
 ?>
+
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -64,6 +86,22 @@ $resultado->free();
       Número de ciudad: <?= $id_ciudad ?> ·
       Dinero: <span class="dinero"><?= formato_dinero((float) $ciudad['dinero']) ?></span>
     </p>
+    <div class="meta-progreso">
+  <p class="meta-texto">
+    <?= e(formato_dinero((float) $ciudad['dinero'])) ?> de <?= e($meta_texto) ?>
+    (<?= e($porcentaje_valor) ?> %)
+  </p>
+  <progress class="meta-barra" max="100" value="<?= e($porcentaje_valor) ?>"
+            aria-label="Progreso hacia la meta de <?= e($meta_texto) ?>">
+    <?= e($porcentaje_valor) ?> %
+  </progress>
+  <p class="meta-tiempo">
+    <?= $meta_lograda ? 'Meta lograda en' : 'Tiempo de partida' ?>:
+    <span id="reloj-partida"
+          data-segundos="<?= $segundos_partida ?>"
+          data-congelado="<?= $meta_lograda ? 'si' : 'no' ?>"><?= e($tiempo_texto) ?></span>
+  </p>
+</div>
   </header>
 
   <?php construir_menu($id_ciudad, 'mapa'); ?>
@@ -176,11 +214,20 @@ $resultado->free();
 
     </div>
   </main>
-
+<?php if ($meta_lograda): ?>
+  <section class="banner-meta" role="status">
+    <h2>¡Felicidades! Juntaste <?= e($meta_texto) ?> en <?= e($tiempo_texto) ?></h2>
+    <p>
+      Lo lograste decidiendo en qué gastar, cuándo cobrar y cuándo esperar.
+      Eso es administrar recursos: cada peso invertido a tiempo vuelve con ganancias.
+    </p>
+  </section>
+<?php endif; ?>
   <footer class="pie">CITYbuilder - Proyecto CBTIS 94</footer>
 
   <script src="js/partida.js"></script>
   <script src="js/mapa.js"></script>
+  <script src="js/reloj.js"></script>
   <script src="js/formularios.js"></script>
 </body>
 </html>

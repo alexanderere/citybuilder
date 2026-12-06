@@ -724,3 +724,70 @@ body.sin-seleccion {
     calc(100% - 8.2px) 0;
 }
 
+/* ===== 19. Meta del juego: barra, reloj y banner ===== */
+.meta-progreso {
+  max-width: 420px;
+  margin: 0.75rem auto 0;
+}
+
+.meta-texto,
+.meta-tiempo {
+  margin: 0.25rem 0;
+}
+
+.meta-barra {
+  display: block;
+  width: 100%;
+  height: 16px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.25);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.meta-barra::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.meta-barra::-webkit-progress-value {
+  background: #f5c518;
+  border-radius: 8px;
+}
+
+.meta-barra::-moz-progress-bar {
+  background: #f5c518;
+  border-radius: 8px;
+}
+
+/* Banner de felicitación: destacado, solo CSS. */
+.banner-meta {
+  margin: 0 0 1rem;
+  padding: 1.25rem;
+  text-align: center;
+  color: #3b2a00;
+  background: linear-gradient(135deg, #ffe27a, #f5c518);
+  border: 3px solid #b8860b;
+  border-radius: var(--radio);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  animation: banner-aparece 0.6s ease-out;
+}
+
+.banner-meta h2 {
+  margin: 0 0 0.5rem;
+}
+
+.banner-meta p {
+  margin: 0;
+}
+
+@keyframes banner-aparece {
+  from { transform: scale(0.9); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-meta { animation: none; }
+}
+

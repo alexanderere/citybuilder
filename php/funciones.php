@@ -13,7 +13,8 @@ const TOPE_MINUTOS = 30;
 
 // Porcentaje del costo que se devuelve al vender un edificio (50 %).
 const PORCENTAJE_VENTA = 0.5;
-
+// Meta del juego: dinero que hay que juntar para ganar.
+const META_DINERO = 250000;
 // Lista fija de mensajes: código corto => tipo y texto.
 // La URL solo lleva el código (?msg=construido); el texto real sale de aquí,
 // así nadie puede inyectar texto propio en la página.
@@ -24,6 +25,8 @@ const MENSAJES = [
     'cobrado'             => ['tipo' => 'exito', 'texto' => 'Ingresos cobrados correctamente.'],
     'renombrado'          => ['tipo' => 'exito', 'texto' => 'Edificio renombrado correctamente.'],
     'vendido'             => ['tipo' => 'exito', 'texto' => 'Edificio vendido. Se te devolvió el 50 % de su costo.'],
+    'cobrado_todo' => ['tipo' => 'exito', 'texto' => 'Se cobraron los ingresos de todos tus negocios.'],
+    'meta_alcanzada' => ['tipo' => 'exito', 'texto' => '¡Meta alcanzada! Juntaste $250,000. Entra al mapa para ver tu tiempo.'],
     // --- Error ---
     'ciudad_no_existe'    => ['tipo' => 'error', 'texto' => 'Esa ciudad no existe. Crea una nueva o escribe otro número.'],
     'nombre_ciudad_vacio' => ['tipo' => 'error', 'texto' => 'El nombre es obligatorio.'],
@@ -201,4 +204,57 @@ function leer_entero_post(string $campo, int $minimo, ?int $maximo = null): ?int
     }
     $valor = filter_var($_POST[$campo] ?? null, FILTER_VALIDATE_INT, ['options' => $opciones]);
     return ($valor === false) ? null : $valor;
+}
+
+// ===== Meta del juego =====
+
+/**
+ * Porcentaje de avance hacia la meta, de 0 a 100 (nunca pasa de 100).
+ */
+function porcentaje_meta($dinero): float
+{
+    $dinero = (float) $dinero;
+    if ($dinero <= 0) {
+        return 0.0;
+    }
+    return min(100.0, $dinero / META_DINERO * 100);
+}
+
+/**
+ * Convierte segundos a texto: "1 h 05 min 12 s", "7 min 30 s" o "45 s".
+ */
+function formatear_duracion($segundos): string
+{
+    $segundos = max(0, (int) $segundos);
+    $horas    = intdiv($segundos, 3600);
+    $minutos  = intdiv($segundos % 3600, 60);
+    $resto    = $segundos % 60;
+
+    if ($horas > 0) {
+        return sprintf('%d h %02d min %02d s', $horas, $minutos, $resto);
+    }
+    if ($minutos > 0) {
+        return sprintf('%d min %02d s', $minutos, $resto);
+    }
+    return $resto . ' s';
+}
+
+/**
+ * Marca la meta como alcanzada SOLO si el dinero ya llegó y nunca se había marcado.
+ * Debe llamarse dentro de la transacción, después de sumar el dinero.
+ * Devuelve true únicamente la primera vez (la fila afectada es exactamente 1).
+ */
+function marcar_meta_si_corresponde(mysqli $conexion, int $id_ciudad): bool
+{
+    $meta = (float) META_DINERO;
+    $consulta = $conexion->prepare(
+        'UPDATE ciudades SET meta_alcanzada_en = NOW()
+         WHERE id_ciudad = ? AND meta_alcanzada_en IS NULL AND dinero >= ?'
+    );
+    $consulta->bind_param('id', $id_ciudad, $meta);
+    $consulta->execute();
+    $filas = $consulta->affected_rows;
+    $consulta->close();
+
+    return $filas === 1;
 }
