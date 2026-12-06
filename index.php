@@ -1,12 +1,12 @@
 <?php
 // index.php: portada del juego.
-// Qué hace: muestra el logo, una explicación breve y dos opciones:
-// Nueva ciudad y Continuar partida (esta última la activa JS si hay
-// un id guardado en localStorage).
+// Qué hace: muestra el logo, una explicación breve y tres opciones:
+// Nueva ciudad, Continuar partida (la activa JS si hay un id guardado en
+// localStorage) y "Tengo un número de ciudad".
 // Por qué: PHP no puede leer localStorage; solo JS puede. Por eso la
 // sección Continuar empieza oculta (atributo hidden).
 
-require_once __DIR__ . '/php/funciones.php'; // aquí vive obtener_mensaje()
+require_once __DIR__ . '/php/funciones.php'; // aquí viven obtener_mensaje() y e()
 require_once __DIR__ . '/php/nav.php';
 
 // 1) Mensaje opcional que viene en la URL (?msg=codigo).
@@ -39,6 +39,7 @@ if ($id_ciudad === false) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CITYbuilder - Inicio</title>
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
 
@@ -53,8 +54,8 @@ if ($id_ciudad === false) {
   <main data-limpiar-ciudad="<?= $limpiar ?>">
 
     <?php if ($mensaje !== null): ?>
-      <p class="mensaje mensaje--<?= htmlspecialchars($mensaje['tipo']) ?>" role="alert">
-        <?= htmlspecialchars($mensaje['texto']) ?>
+      <p class="mensaje mensaje--<?= e($mensaje['tipo']) ?>" role="alert">
+        <?= e($mensaje['texto']) ?>
       </p>
     <?php endif; ?>
 
@@ -72,11 +73,11 @@ if ($id_ciudad === false) {
       <!-- Opción 1: Nueva ciudad -->
       <section class="tarjeta">
         <h2>Nueva ciudad</h2>
-        <form method="post" action="php/crear_ciudad.php">
+        <form method="post" action="php/crear_ciudad.php" data-validar="nombre-ciudad">
           <div class="campo">
             <label for="nombre">Nombre de la ciudad</label>
             <input type="text" id="nombre" name="nombre"
-                   required minlength="3" maxlength="40"
+                   required maxlength="40"
                    placeholder="Ej. Morelia Nueva">
           </div>
           <button type="submit" class="boton">Crear ciudad con $5,000</button>
@@ -98,7 +99,7 @@ if ($id_ciudad === false) {
       <section class="tarjeta">
         <h2>Tengo un número de ciudad</h2>
         <p class="ayuda">Lo ves en la pantalla del mapa. Anótalo para no perder tu partida.</p>
-        <form method="post" action="php/cargar_ciudad.php">
+        <form method="post" action="php/cargar_ciudad.php" data-validar="numero-ciudad">
           <div class="campo">
             <label for="numero-ciudad">Número de ciudad</label>
             <input type="number" id="numero-ciudad" name="id_ciudad"
@@ -116,5 +117,6 @@ if ($id_ciudad === false) {
   </footer>
 
   <script src="js/partida.js"></script>
+  <script src="js/formularios.js"></script>
 </body>
 </html>

@@ -46,6 +46,7 @@ foreach ($edificios as $i => $edificio) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CITYbuilder - Mis edificios</title>
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
 
@@ -95,13 +96,15 @@ foreach ($edificios as $i => $edificio) {
                   $id_edificio = (int) $edificio['id_edificio'];
                   $pendiente   = $edificio['pendiente'];
                   // Solo para el texto de confirmación; vender.php recalcula el monto real.
-                  $reembolso   = round((float) $edificio['costo'] * 0.5, 2);
+                  // PORCENTAJE_VENTA vive en funciones.php: un solo lugar para cambiarlo.
+                  $reembolso   = round((float) $edificio['costo'] * PORCENTAJE_VENTA, 2);
                 ?>
                 <tr>
 
                   <!-- Renombrar (U): un formulario por fila -->
                   <td>
-                    <form class="form-fila" method="post" action="php/renombrar.php">
+                    <form class="form-fila" method="post" action="php/renombrar.php"
+                          data-validar="nombre-edificio">
                       <input type="hidden" name="id_ciudad" value="<?= $id_ciudad ?>">
                       <input type="hidden" name="id_edificio" value="<?= $id_edificio ?>">
                       <label class="solo-lectores" for="nombre-<?= $id_edificio ?>">
@@ -166,6 +169,6 @@ foreach ($edificios as $i => $edificio) {
 
   <script src="js/confirmar.js"></script>
   <script src="js/partida.js"></script>
+  <script src="js/formularios.js"></script>
 </body>
 </html>
-

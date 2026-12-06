@@ -36,6 +36,7 @@ const MENSAJES = [
     'accion_no_permitida' => ['tipo' => 'error', 'texto' => 'Acción no permitida.'],
     'datos_invalidos'     => ['tipo' => 'error', 'texto' => 'Datos inválidos.'],
     'error_servidor'      => ['tipo' => 'error', 'texto' => 'Ocurrió un error. Intenta de nuevo.'],
+    'nombre_edificio_vacio' => ['tipo' => 'error', 'texto' => 'El nombre del edificio no puede estar vacío.'],
 ];
 
 // ===== Mensajes =====
@@ -186,4 +187,18 @@ function exigir_ciudad(mysqli $conexion): array
     }
 
     return $ciudad;
+}
+
+/**
+ * Lee un campo de $_POST y lo convierte a entero dentro de un rango.
+ * Devuelve null si no es un entero válido (letras, decimales, vacío, arreglos).
+ */
+function leer_entero_post(string $campo, int $minimo, ?int $maximo = null): ?int
+{
+    $opciones = ['min_range' => $minimo];
+    if ($maximo !== null) {
+        $opciones['max_range'] = $maximo;
+    }
+    $valor = filter_var($_POST[$campo] ?? null, FILTER_VALIDATE_INT, ['options' => $opciones]);
+    return ($valor === false) ? null : $valor;
 }

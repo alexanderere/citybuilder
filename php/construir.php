@@ -16,19 +16,6 @@ function volver_al_mapa(int $id_ciudad, string $codigo): void
     redirigir('../mapa.php?id=' . $id_ciudad . '&msg=' . $codigo);
 }
 
-// Lee un campo POST y lo convierte a entero. Devuelve null si no es un
-// entero válido (letras, decimales, vacío, arreglos...).
-// $minimo y $maximo son opcionales: limitan el rango permitido.
-function leer_entero_post(string $campo, int $minimo, ?int $maximo = null): ?int
-{
-    $opciones = ['min_range' => $minimo];
-    if ($maximo !== null) {
-        $opciones['max_range'] = $maximo;
-    }
-    $valor = filter_var($_POST[$campo] ?? null, FILTER_VALIDATE_INT, ['options' => $opciones]);
-    return ($valor === false) ? null : $valor;
-}
-
 // ===== Paso 1: solo POST =====
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirigir('../index.php');

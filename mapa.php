@@ -15,7 +15,11 @@ $id_ciudad = (int) $ciudad['id_ciudad'];
 $mensaje   = mensaje_desde_url();
 
 // 2) Edificios de la ciudad con los datos de su tipo (consulta preparada).
-$sql = 'SELECT e.nombre, e.pos_x, e.pos_y, t.nombre AS tipo, t.categoria, t.imagen
+//    Ahora también trae id_edificio, el ingreso por minuto y los segundos
+//    desde el último cobro (calculados por MySQL, igual que en edificios.php).
+$sql = 'SELECT e.id_edificio, e.nombre, e.pos_x, e.pos_y,
+               t.nombre AS tipo, t.categoria, t.imagen, t.ingreso_por_min,
+               TIMESTAMPDIFF(SECOND, e.ultimo_cobro, NOW()) AS segundos
         FROM edificios e
         INNER JOIN tipos_edificio t ON t.id_tipo = e.id_tipo
         WHERE e.id_ciudad = ?';
@@ -25,9 +29,14 @@ $consulta->execute();
 $edificios = $consulta->get_result()->fetch_all(MYSQLI_ASSOC);
 $consulta->close();
 
-// 3) Se guardan en un arreglo con clave "x,y" para buscar cada casilla al instante.
+// 3) Arreglo con clave "x,y". A cada edificio se le agrega el ingreso
+//    pendiente calculado AQUÍ, en PHP, con la misma función que usa cobrar.php.
 $ocupadas = [];
 foreach ($edificios as $edificio) {
+    $edificio['pendiente'] = calcular_pendiente(
+        (int) $edificio['segundos'],
+        (float) $edificio['ingreso_por_min']
+    );
     $ocupadas[$edificio['pos_x'] . ',' . $edificio['pos_y']] = $edificio;
 }
 
@@ -44,7 +53,8 @@ $resultado->free();
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CITYbuilder - Mapa</title>
-  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/estilos.css?v=2">
+  <link rel="icon" type="image/png" href="img/logo.png">
 </head>
 <body>
 
@@ -81,15 +91,20 @@ $resultado->free();
               <?php if ($ocupada): ?>
                 <?php $edif = $ocupadas[$clave]; ?>
                 <button type="button"
-                        class="casilla ocupada casilla--<?= e($edif['categoria']) ?>"
-                        data-x="<?= $x ?>" data-y="<?= $y ?>"
-                        data-nombre="<?= e($edif['nombre']) ?>"
-                        title="<?= e($edif['nombre']) ?> (<?= $x ?>, <?= $y ?>)">
-                  <?php if (!empty($edif['imagen'])): ?>
-                    <img src="img/<?= e(basename($edif['imagen'])) ?>"
-                         alt="<?= e($edif['tipo']) ?>" width="64" height="64">
-                  <?php endif; ?>
-                </button>
+                    class="casilla ocupada casilla--<?= e($edif['categoria']) ?>"
+                    data-x="<?= $x ?>" data-y="<?= $y ?>"
+                    data-id-edificio="<?= (int) $edif['id_edificio'] ?>"
+                    data-nombre="<?= e($edif['nombre']) ?>"
+                    data-tipo="<?= e($edif['tipo']) ?>"
+                    data-categoria="<?= e($edif['categoria']) ?>"
+                    data-pendiente="<?= (float) $edif['pendiente'] ?>"
+                    data-pendiente-texto="<?= e(formato_dinero((float) $edif['pendiente'])) ?>"
+                    title="<?= e($edif['nombre']) ?> (<?= $x ?>, <?= $y ?>)">
+              <?php if (!empty($edif['imagen'])): ?>
+                <img src="img/<?= e(basename($edif['imagen'])) ?>"
+                    alt="<?= e($edif['tipo']) ?>" width="64" height="64">
+              <?php endif; ?>
+            </button>
               <?php else: ?>
                 <button type="button" class="casilla"
                         data-x="<?= $x ?>" data-y="<?= $y ?>"
@@ -103,6 +118,34 @@ $resultado->free();
 
       <!-- Panel lateral: formulario Construir -->
       <aside class="panel">
+
+      <!-- Panel del edificio: JS lo muestra al hacer clic en una casilla ocupada. -->
+  <section id="panel-edificio" class="panel-edificio" hidden>
+    <h2 id="edificio-nombre">Edificio</h2>
+    <dl class="datos-edificio">
+      <dt>Tipo</dt>
+      <dd id="edificio-tipo"></dd>
+      <dt>Casilla</dt>
+      <dd id="edificio-casilla"></dd>
+      <dt>Ingreso pendiente</dt>
+      <dd id="edificio-pendiente"></dd>
+    </dl>
+
+    <p id="edificio-sin-ingreso" class="ayuda" hidden>
+      Este edificio no genera ingresos.
+    </p>
+
+    <!-- Formulario Cobrar: solo se muestra para negocios. -->
+    <form id="form-cobrar" method="post" action="php/cobrar.php" hidden>
+      <input type="hidden" name="id_ciudad" value="<?= $id_ciudad ?>">
+      <input type="hidden" id="cobrar-id-edificio" name="id_edificio" value="">
+      <input type="hidden" name="origen" value="mapa">
+      <button type="submit" id="boton-cobrar" class="boton">Cobrar</button>
+    </form>
+
+    <hr>
+  </section>
+
         <h2>Construir</h2>
         <p id="casilla-elegida" class="ayuda">Haz clic en una casilla libre del mapa.</p>
 
@@ -138,5 +181,6 @@ $resultado->free();
 
   <script src="js/partida.js"></script>
   <script src="js/mapa.js"></script>
+  <script src="js/formularios.js"></script>
 </body>
 </html>

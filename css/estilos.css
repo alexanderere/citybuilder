@@ -343,3 +343,384 @@ tfoot td {
   white-space: nowrap;
 }
 
+/* ===== 10. Mapa 10x10 y distribución de la página del mapa ===== */
+/* Un solo lugar para cambiar el tamaño de todas las casillas. */
+:root {
+  --tam-casilla: 72px;
+  --color-pasto: #8fbf72;
+  --color-pasto-claro: #a3cf86;
+  --color-pasto-oscuro: #7aae5e;
+}
+
+/* La página del mapa es más ancha que las demás (mapa + panel lado a lado). */
+main.pagina-mapa {
+  max-width: 1200px;
+}
+
+/* Móvil: una columna (mapa arriba, panel abajo). */
+.juego {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* Ventana con scroll. El mapa mide 10 x 72 = 720 px, así que con una altura
+   y un ancho máximos menores, siempre hay algo que desplazar y arrastrar.
+   overflow:auto deja las barras de scroll aunque falle el JS (plan B). */
+.mapa-contenedor {
+  max-width: 100%;
+  max-height: 70vh;
+  min-height: 260px;
+  overflow: auto;
+  border: 3px solid #5a7d45;
+  border-radius: var(--radio);
+  background: var(--color-pasto-oscuro);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Grid: 10 columnas y 10 filas del MISMO tamaño fijo. */
+.mapa {
+  display: grid;
+  grid-template-columns: repeat(10, var(--tam-casilla));
+  grid-auto-rows: var(--tam-casilla);
+  width: max-content;
+}
+
+/* TODAS las casillas miden igual, vacías u ocupadas. */
+.casilla {
+  box-sizing: border-box;
+  width: var(--tam-casilla);
+  height: var(--tam-casilla);
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  font: inherit;
+  /* Pasto: cuadros alternados muy suaves con dos gradientes. */
+  background-color: var(--color-pasto);
+  background-image:
+    linear-gradient(45deg, var(--color-pasto-claro) 25%, transparent 25%,
+                    transparent 75%, var(--color-pasto-claro) 75%),
+    linear-gradient(45deg, var(--color-pasto-claro) 25%, transparent 25%,
+                    transparent 75%, var(--color-pasto-claro) 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+/* Hover solo en casillas libres. */
+.casilla:not(.ocupada):hover {
+  background-color: #c5e8a8;
+  background-image: none;
+  outline: 2px dashed rgba(255, 255, 255, 0.9);
+  outline-offset: -4px;
+}
+
+/* La imagen se ajusta a la casilla sin deformarse. */
+.casilla img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Ocupada: fondo liso (sin pasto) para que se distinga del terreno libre. */
+.casilla.ocupada {
+  background-image: none;
+  background-color: #e9dfc8;
+  border-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Plan B de tu planeación: color por categoría si falta la imagen. */
+.casilla--negocio { background-color: #f3d9b1; }
+.casilla--relleno { background-color: #cfe3c4; }
+
+/* Seleccionada: contorno grueso terracota, claramente distinto al hover. */
+.casilla.seleccionada {
+  outline: 4px solid var(--color-principal);
+  outline-offset: -4px;
+  background-color: #fde2c8;
+  background-image: none;
+}
+
+.panel {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1rem;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.panel select {
+  padding: 0.6rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  font: inherit;
+}
+
+/* Pantallas anchas: mapa a la izquierda, paneles a la derecha. */
+@media (min-width: 900px) {
+  .juego {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+
+  .panel {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* Celulares pequeños: casillas más chicas (cambia en un solo lugar). */
+@media (max-width: 480px) {
+  :root {
+    --tam-casilla: 56px;
+  }
+}
+
+/* ===== 11. Panel del edificio (mapa) ===== */
+.panel-edificio h2 {
+  margin-top: 0;
+}
+
+.datos-edificio {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.datos-edificio dt {
+  font-weight: 700;
+}
+
+.datos-edificio dd {
+  margin: 0;
+}
+
+/* ===== 12. Historial: color según entra o sale dinero ===== */
+.monto--sale {
+  color: var(--color-error-texto);
+}
+
+.monto--entra {
+  color: var(--color-exito-texto);
+}
+
+/* ===== 13. Aviso de validación dentro de formularios (formularios.js) ===== */
+/* En la tabla de edificios, el aviso ocupa su propia línea bajo el campo. */
+.form-fila .aviso-formulario {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+}
+
+/* ===== 14. Arrastre del mapa ===== */
+/* overflow:auto del contenedor NO se toca: las barras de scroll siguen. */
+.mapa-contenedor {
+  cursor: grab;
+  user-select: none; /* evita seleccionar texto al arrastrar */
+}
+
+/* Mientras se arrastra, todo muestra la manita cerrada. */
+.mapa-contenedor.arrastrando,
+.mapa-contenedor.arrastrando * {
+  cursor: grabbing;
+}
+
+/* Quita la selección de texto en toda la página durante el arrastre
+   (por si el ratón sale del contenedor). */
+body.sin-seleccion {
+  user-select: none;
+}
+
+/* La imagen no recibe el ratón: así el navegador no intenta "arrastrarla"
+   como archivo. El clic sigue llegando al botón de la casilla. */
+.casilla img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Las casillas ocupadas ya se pueden tocar (abren el panel del edificio),
+   así que muestran la mano en vez de "prohibido". */
+.casilla.ocupada {
+  cursor: pointer;
+}
+
+/* ===== 15. Ciudad: pasto continuo, calles y sin cuadrícula ===== */
+
+/* 1) Casillas sin borde y sin fondo propio: ya no hay cuadrícula visible. */
+.casilla {
+  border: 0;
+  background-color: transparent;
+  background-image: none;
+}
+
+/* 2) Las ocupadas tampoco llevan cuadro de fondo (el edificio queda "parado"). */
+.casilla.ocupada,
+.casilla--negocio,
+.casilla--relleno {
+  background: transparent;
+  border: 0;
+}
+
+/* 3) El terreno se pinta UNA sola vez en .mapa, así corre continuo.
+      Las calles son capas de fondo de este mismo elemento. */
+.mapa {
+  position: relative;
+  background-color: var(--color-pasto);
+  background-image:
+    /* Calles horizontales (franjas grises con línea central) */
+    linear-gradient(#5b5b5b, #5b5b5b),
+    linear-gradient(#5b5b5b, #5b5b5b),
+    /* Calles verticales */
+    linear-gradient(#5b5b5b, #5b5b5b),
+    linear-gradient(#5b5b5b, #5b5b5b),
+    /* Textura suave de pasto */
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.10) 0 6px, transparent 7px),
+    radial-gradient(circle at 70% 65%, rgba(0,0,0,0.07) 0 8px, transparent 9px);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+  background-size:
+    100% 14px,                         /* calle horizontal 1: grosor 14px */
+    100% 14px,                         /* calle horizontal 2 */
+    14px 100%,                         /* calle vertical 1 */
+    14px 100%,                         /* calle vertical 2 */
+    90px 90px,
+    130px 130px;
+  /* Posición: el borde entre filas/columnas = múltiplo de --tam-casilla.
+     Calles entre las filas 3-4 y 7-8, y entre las columnas 3-4 y 7-8. */
+  background-position:
+    0 calc(var(--tam-casilla) * 3 - 7px),
+    0 calc(var(--tam-casilla) * 7 - 7px),
+    calc(var(--tam-casilla) * 3 - 7px) 0,
+    calc(var(--tam-casilla) * 7 - 7px) 0,
+    0 0,
+    0 0;
+}
+
+/* 4) Hover y selección suaves (ya no hay fondo que reemplazar). */
+.casilla:not(.ocupada):hover {
+  background: rgba(255, 255, 255, 0.28);
+  outline: 2px dashed rgba(255, 255, 255, 0.9);
+  outline-offset: -4px;
+}
+
+.casilla.seleccionada {
+  background: rgba(253, 226, 200, 0.55);
+  outline: 4px solid var(--color-principal);
+  outline-offset: -4px;
+}
+
+/* 5) Edificios con sombra para que se vean sobre el suelo. */
+.casilla.ocupada img {
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+  transition: transform 0.15s;
+}
+
+.casilla.ocupada:hover img {
+  transform: translateY(-4px);
+}
+
+/* ===== 16. Calles gruesas en el borde y contenedor ajustado al mapa ===== */
+
+/* 1) El contenedor mide lo mismo que el mapa: desaparece la franja verde.
+      Si la pantalla es más angosta, max-width lo limita y salen las barras. */
+.mapa-contenedor {
+  width: fit-content;
+  max-width: 100%;
+  background: #5b5b5b; /* mismo gris que la calle: si hay un hueco, no se nota */
+}
+
+/* 2) Calle perimetral: un borde gris grueso alrededor del mapa.
+      Las calles interiores (gradientes) no se mueven, porque el fondo
+      se posiciona respecto al interior del borde. */
+.mapa {
+  border: 20px solid #5b5b5b;
+}
+
+/* ===== 17. Franjas blancas en el centro de las calles ===== */
+.mapa {
+  background-image:
+    /* Líneas blancas punteadas (van arriba de las calles grises) */
+    repeating-linear-gradient(90deg, #ffffff 0 12.6px, transparent 12.6px 25.2px),
+    repeating-linear-gradient(90deg, #ffffff 0 12.6px, transparent 12.6px 25.2px),
+    repeating-linear-gradient(0deg,  #ffffff 0 12.6px, transparent 12.6px 25.2px),
+    repeating-linear-gradient(0deg,  #ffffff 0 12.6px, transparent 12.6px 25.2px),
+    /* Calles grises (igual que la sección 15) */
+    linear-gradient(#5b5b5b, #5b5b5b),
+    linear-gradient(#5b5b5b, #5b5b5b),
+    linear-gradient(#5b5b5b, #5b5b5b),
+    linear-gradient(#5b5b5b, #5b5b5b),
+    /* Textura de pasto */
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.10) 0 6px, transparent 7px),
+    radial-gradient(circle at 70% 65%, rgba(0,0,0,0.07) 0 8px, transparent 9px);
+
+  background-repeat:
+    no-repeat, no-repeat, no-repeat, no-repeat,
+    no-repeat, no-repeat, no-repeat, no-repeat,
+    repeat, repeat;
+
+  background-size:
+    100% 3.6px,   /* línea blanca horizontal 1: 3.6px de grosor */
+    100% 3.6px,   /* línea blanca horizontal 2 */
+    3.6px 100%,   /* línea blanca vertical 1 */
+    3.6px 100%,   /* línea blanca vertical 2 */
+    100% 14px,
+    100% 14px,
+    14px 100%,
+    14px 100%,
+    90px 90px,
+    130px 130px;
+
+  background-position:
+    0 calc(var(--tam-casilla) * 3 - 1.8px),   /* centradas: mitad de 3.6px (1.8) */
+    0 calc(var(--tam-casilla) * 7 - 1.8px),
+    calc(var(--tam-casilla) * 3 - 1.8px) 0,
+    calc(var(--tam-casilla) * 7 - 1.8px) 0,
+    0 calc(var(--tam-casilla) * 3 - 7px),
+    0 calc(var(--tam-casilla) * 7 - 7px),
+    calc(var(--tam-casilla) * 3 - 7px) 0,
+    calc(var(--tam-casilla) * 7 - 7px) 0,
+    0 0,
+    0 0;
+}
+
+/* ===== 18. Franjas blancas en la calle de borde ===== */
+/* Un pseudo-elemento cubre el borde de 20px y dibuja ahí la línea punteada.
+   Se coloca con inset negativo (-20px = grosor del borde). */
+.mapa::before {
+  content: "";
+  position: absolute;
+  inset: -20px;               /* sale hacia el borde en los 4 lados */
+  pointer-events: none;       /* no bloquea clics ni arrastre */
+  z-index: 1;
+  background-image:
+    /* arriba */
+    repeating-linear-gradient(90deg, #ffffff 0 12.6px, transparent 12.6px 25.2px),
+    /* abajo */
+    repeating-linear-gradient(90deg, #ffffff 0 12.6px, transparent 12.6px 25.2px),
+    /* izquierda */
+    repeating-linear-gradient(0deg,  #ffffff 0 12.6px, transparent 12.6px 25.2px),
+    /* derecha */
+    repeating-linear-gradient(0deg,  #ffffff 0 12.6px, transparent 12.6px 25.2px);
+  background-repeat: no-repeat;
+  background-size:
+    100% 3.6px,
+    100% 3.6px,
+    3.6px 100%,
+    3.6px 100%;
+  /* El centro del borde de 20px está a 10px del extremo; la línea de 3.6px
+     se coloca en 8.2px (10 - 1.8). */
+  background-position:
+    0 8.2px,
+    0 calc(100% - 8.2px),
+    8.2px 0,
+    calc(100% - 8.2px) 0;
+}
+
