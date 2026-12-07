@@ -1,6 +1,6 @@
 ﻿# CITYbuilder
 
-Juego en el navegador para practicar la administración de recursos: construyes una ciudad, cobras lo que generan tus negocios y decides en qué gastar.
+Juego en el navegador para practicar la administración de recursos: construyes una ciudad, cobras lo que generan tus negocios y decides en qué gastar. Esta en github bajo el enlace https://github.com/alexanderere/citybuilder.git, público para clonar
 
 ## 1. Descripción y objetivo
 
