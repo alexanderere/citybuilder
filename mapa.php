@@ -66,6 +66,18 @@ $tiempo_texto     = formatear_duracion($segundos_partida);
 $porcentaje       = porcentaje_meta((float) $ciudad['dinero']);
 $porcentaje_valor = number_format(floor($porcentaje * 10) / 10, 1, '.', '');
 $meta_texto       = '$' . number_format(META_DINERO);
+
+$ocupadas = [];
+$total_pendiente = 0.0; // suma de lo que se puede cobrar en toda la ciudad
+foreach ($edificios as $edificio) {
+    $edificio['pendiente'] = calcular_pendiente(
+        (int) $edificio['segundos'],
+        (float) $edificio['ingreso_por_min']
+    );
+    $total_pendiente += $edificio['pendiente'];
+    $ocupadas[$edificio['pos_x'] . ',' . $edificio['pos_y']] = $edificio;
+}
+
 ?>
 
 
@@ -210,6 +222,18 @@ $meta_texto       = '$' . number_format(META_DINERO);
 
           <button type="submit" class="boton">Construir</button>
         </form>
+              <!-- Cobrar todo: el total solo se muestra; cobrar_todo.php lo recalcula. -->
+        <form style="margin-top: 10px; margin-bottom: 10px;" method="post" action="php/cobrar_todo.php"
+              data-mensaje="¿Cobrar el dinero de todos tus negocios?">
+          <input type="hidden" name="id_ciudad" value="<?= $id_ciudad ?>">
+          <input type="hidden" name="origen" value="mapa">
+          <button type="submit" class="boton boton--secundario"
+                  <?= $total_pendiente > 0 ? '' : 'disabled' ?>>
+            Cobrar todo
+          </button>
+        </form>
+        <hr>
+        
       </aside>
 
     </div>
@@ -229,5 +253,7 @@ $meta_texto       = '$' . number_format(META_DINERO);
   <script src="js/mapa.js"></script>
   <script src="js/reloj.js"></script>
   <script src="js/formularios.js"></script>
+  <script src="js/confirmar.js"></script>
+
 </body>
 </html>
