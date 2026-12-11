@@ -37,6 +37,7 @@ $pagina = (is_string($origen) && isset(ORIGENES_COBRO_TODO[$origen]))
 require_once __DIR__ . '/conexion.php';
 
 $codigo_final = 'cobrado_todo';
+$meta_lograda = false; // ¿este cobro hizo cruzar la meta de $250,000?
 
 try {
     // ===== Paso 2: iniciar la transacción =====
@@ -83,6 +84,11 @@ try {
     $consulta->execute();
     $consulta->close();
 
+    // ===== Paso 6B: ¿con este dinero se alcanzó la meta? =====
+    // Misma transacción: si algo falla después, también se deshace la meta.
+    // Devuelve true solo la PRIMERA vez (meta_alcanzada_en estaba en NULL).
+    $meta_lograda = marcar_meta_si_corresponde($conexion, $id_ciudad);
+
     // ===== Paso 7: por cada edificio, reiniciar el cobro y guardar el ingreso =====
     $reiniciar = $conexion->prepare(
         'UPDATE edificios SET ultimo_cobro = NOW() WHERE id_edificio = ? AND id_ciudad = ?'
@@ -104,6 +110,11 @@ try {
 
     // ===== Paso 8: guardar todo de forma definitiva =====
     $conexion->commit();
+
+    // Solo si todo se guardó bien se avisa la meta (el catch la anula si falla).
+    if ($meta_lograda) {
+        $codigo_final = 'meta_alcanzada';
+    }
 
 } catch (mysqli_sql_exception $excepcion) {
     try {
